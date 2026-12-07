@@ -1,0 +1,10 @@
+# personal data: real IBAN, account holder and RSVP endpoint
+site/config.js
+# approved preview, contains the real IBAN
+anteprime/
+
+node_modules/
+test-results/
+playwright-report/
+.vercel/
+.DS_Store
