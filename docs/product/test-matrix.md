@@ -1,7 +1,8 @@
 # Matrice di test
 
 Livelli: U = unit (`tests/unit`), E = end-to-end (`tests/e2e`, iPhone WebKit, telefono 320 px, desktop), M = manuale.
-Lo stato è aggiornato a fine lavoro.
+Stato al 07/12/2026: 1–24 e 27 coperti da test superati (51 unit; 71 end-to-end, 1 saltato: tastiera su WebKit),
+anche su GitHub. Sito online controllato con iPhone e Android simulati. 25 e 26 ancora da fare a mano.
 
 | # | Scenario | Atteso | Liv. |
 |---|----------|--------|------|
