@@ -143,13 +143,14 @@ afterEach(() => { globalThis.fetch = realFetch; delete globalThis.document; });
 
 function mount({ endpoint = ENDPOINT, replies = [] } = {}) {
   const ids = ['s-conferma', 'rsvp', 'nome', 'err-nome', 'att-si', 'att-no', 'only-yes', 'minus', 'count', 'plus',
-    'note', 'website', 'send', 'err-send', 'done', 'done-title', 'done-text', 'edit'];
+    'note', 'website', 'send', 'err-send', 'done', 'done-title', 'done-text', 'edit', 'send-status', 'count-status'];
   const el = Object.fromEntries(ids.map((id) => [id, element()]));
   el['att-si'].checked = true;
   el['err-nome'].hidden = true;
   el['err-send'].hidden = true;
   el.done.hidden = true;
   el.send.textContent = 'Invia la risposta';
+  el.send.disabled = true; // as shipped in the HTML
   globalThis.document = { getElementById: (id) => el[id] || null };
 
   const requests = [];
@@ -172,11 +173,13 @@ function mount({ endpoint = ENDPOINT, replies = [] } = {}) {
 
 test('initRsvp limits people to 1..8 and disables the buttons (10)', async () => {
   const { el } = mount();
-  assert.equal(el.minus.disabled, true);
+  assert.equal(el.send.disabled, false);
+  assert.equal(el.minus.getAttribute('aria-disabled'), 'true');
   for (let i = 0; i < 12; i++) await el.plus.fire('click');
+  assert.equal(el['count-status'].textContent, '8 persone');
   assert.equal(String(el.count.textContent), '8');
-  assert.equal(el.plus.disabled, true);
-  assert.equal(el.minus.disabled, false);
+  assert.equal(el.plus.getAttribute('aria-disabled'), 'true');
+  assert.equal(el.minus.getAttribute('aria-disabled'), 'false');
   for (let i = 0; i < 12; i++) await el.minus.fire('click');
   assert.equal(String(el.count.textContent), '1');
   assert.equal(el.nome.maxLength, 80);
@@ -215,15 +218,17 @@ test('initRsvp shows the thank-you only after the save is confirmed, one request
   el.nome.value = 'Anna Rossi';
   const first = submit();
   const second = submit();
-  assert.equal(el.send.disabled, true);
+  assert.equal(el.send.getAttribute('aria-disabled'), 'true');
   assert.equal(el.send.textContent, 'Invio in corso…');
+  assert.equal(el['send-status'].textContent, 'Invio in corso…');
   assert.equal(el.done.hidden, true);
   assert.deepEqual(done, []);
   el['s-conferma'].scrollTop = 300;
   release({ ok: true });
   await Promise.all([first, second]);
   assert.equal(requests.length, 1);
-  assert.equal(el.send.disabled, false);
+  assert.equal(el.send.getAttribute('aria-disabled'), 'false');
+  assert.equal(el['send-status'].textContent, '');
   assert.equal(el.send.textContent, 'Invia la risposta');
   assert.equal(el.rsvp.hidden, true);
   assert.equal(el.done.hidden, false);
@@ -243,7 +248,7 @@ test('initRsvp keeps the data after a failure and allows a retry (11)', async ()
     assert.equal(el['err-send'].hidden, false);
     assert.equal(el['err-send'].textContent,
       'Non siamo riusciti a inviare la risposta. Controllate la connessione e riprovate.');
-    assert.equal(el.send.disabled, false);
+    assert.equal(el.send.getAttribute('aria-disabled'), 'false');
     assert.equal(el.done.hidden, true);
     assert.equal(el.nome.value, 'Anna Rossi');
     assert.equal(el.note.value, 'Noci');

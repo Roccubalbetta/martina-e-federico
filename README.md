@@ -22,23 +22,29 @@ Segui [docs/conferme-google-sheet.md](docs/conferme-google-sheet.md), poi incoll
 `/exec` in `rsvpEndpoint` dentro `site/config.js`. Finché è vuoto il modulo avvisa che le conferme
 non sono ancora attive.
 
-## Pubblicare (Vercel, piano gratuito)
+## Online
 
-1. Controlla la configurazione:
+<https://roccubalbetta.github.io/martina-e-federico/> (GitHub Pages, gratuito).
+
+Ogni push su `main` esegue i test e, se passano, pubblica la cartella `site`.
+La configurazione privata non è nel repository: sta nel segreto `SITE_CONFIG`.
+Dopo aver modificato `site/config.js`, controllala:
 
 ```bash
 npm run check:deploy
 ```
 
-2. Pubblica la cartella `site`:
+aggiorna il segreto:
 
 ```bash
-vercel deploy site --prod
+gh secret set SITE_CONFIG < site/config.js
 ```
 
-3. Con l'indirizzo definitivo, rendi assoluto `og:image` in `site/index.html`
-   (serve all'anteprima su WhatsApp) e ripubblica.
-4. Controlla che `<indirizzo>/config.js` risponda: se manca, il regalo non compare.
+e ripubblica:
+
+```bash
+gh workflow run ci
+```
 
 ## Test
 

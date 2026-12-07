@@ -31,6 +31,11 @@ initRsvp({
   endpoint: config.rsvpEndpoint || '',
   onDone: attending => {
     draw($('done'), reduce);
-    if (attending) setTimeout(() => petals(app, $('done').querySelector('svg'), reduce), 700);
+    if (!attending) return;
+    setTimeout(() => {
+      // not over another page, and not after "Modifica la risposta"
+      if ($('done').hidden || !pages.isShowing('conferma')) return;
+      petals(app, $('done').querySelector('svg'), reduce);
+    }, 700);
   }
 });

@@ -19,15 +19,16 @@ Lo stato è aggiornato a fine lavoro.
 | 12 | Doppio tocco su Invia | Una sola richiesta | E |
 | 13 | Modifica la risposta | Stesso ID, riga aggiornata | U+E |
 | 14 | Conferme non configurate | Avviso chiaro, nessun finto successo | E |
-| 15 | Spam: trappola compilata; formule nel nome o note | Niente scritto; testo neutralizzato | U |
+| 15 | Spam: trappola compilata; formule nel nome o note | Risposta messa a parte; testo neutralizzato | U |
 | 16 | Omonimi da telefoni diversi | Due righe, "Possibile doppione" | U |
-| 17 | Foglio pieno / JSON rotto / corpo assente | Errore controllato | U |
+| 17 | Foglio pieno / invii a raffica / JSON rotto / corpo assente | Errore controllato; le correzioni passano | U |
 | 18 | Regalo: intestatario, IBAN su una riga a 320 px | Nessun overflow | E |
 | 19 | Copia IBAN, con e senza appunti disponibili | Copiato senza spazi / testo selezionato e istruzione | E |
 | 20 | Movimento ridotto | Contenuti completi, nessuna animazione continua | E |
 | 21 | Accessibilità automatica (axe) sulle 4 pagine; uso da tastiera | Nessuna violazione seria; focus visibile | E |
 | 22 | Nessuno scorrimento orizzontale a 320, 390, 1440 px | Vero | E |
-| 23 | Non indicizzato; anteprima del link | `noindex` in pagina e intestazione; meta Open Graph | E |
+| 23 | Non indicizzato; anteprima del link; sito in sottocartella | `noindex`, CSP, Open Graph assoluto, nessun indirizzo dalla radice | E |
 | 24 | Pubblicazione senza `config.js` o con valori d'esempio | `check:deploy` fallisce | U |
 | 25 | iPhone e Android veri, tastiera aperta, anteprima su WhatsApp | Corretto | M |
 | 26 | Scrittura reale nel Foglio Google | Riga presente | M |
+| 27 | Lo script dell'app non si carica | Invio spento, avviso, niente dati nell'indirizzo | E |

@@ -9,14 +9,16 @@
 
 ## Decisioni
 - Design = anteprima approvata (`anteprime/index.html`), solo palette **Pietra** (chiara anche su telefoni in tema scuro). Font unico: Bodoni Moda, ospitato col sito.
-- Sito statico senza framework né build: HTML, CSS, moduli ES. Hosting gratuito (Vercel).
+- Sito statico senza framework né build: HTML, CSS, moduli ES. Hosting gratuito: GitHub Pages
+  (https://roccubalbetta.github.io/martina-e-federico/), quindi repository pubblico. Pages non permette
+  intestazioni: la CSP è un meta in `index.html`. `site/config.js` arriva dal segreto `SITE_CONFIG`.
 - Conferme in un Foglio Google tramite Apps Script.
 - Compatibilità minima: Safari/iOS 14.5, Chrome 90 (niente `:has`, `color-mix`, unità `cq*`).
 - Dopo il 16 luglio il modulo resta attivo (le risposte tardive arrivano comunque con la data).
 - Frasi nuove, da far approvare agli sposi: il giorno delle nozze "Oggi diciamo sì", dopo "Ci siamo detti sì".
 
 ## Aperto
-Account Google per il foglio; nome del sito (sottodominio gratuito); foto (arrivano dopo).
+Account Google per il foglio; foto (arrivano dopo).
 
 ## Contratto conferme (RSVP)
 
@@ -52,7 +54,8 @@ redirect seguiti. Risposta JSON `{ ok: true }` oppure `{ ok: false, error: 'inva
 Successo **solo** con HTTP ok e `ok === true`.
 
 ### Stati e testi
-- Invio: `#send` disabilitato, testo "Invio in corso…"; doppio tocco = una sola richiesta.
+- Invio: `#send` con `aria-disabled` (non perde il fuoco), testo "Invio in corso…"; doppio tocco = una sola richiesta.
+- Se lo script non parte, `#send` resta spento e compare "Il modulo non si è caricato…".
 - Nome vuoto: `#err-nome` visibile ("Inserite nome e cognome."), `aria-invalid`, focus sul campo.
 - Errore (in `#err-send`): "Non siamo riusciti a inviare la risposta. Controllate la connessione e riprovate." (dati conservati).
 - Endpoint vuoto: "Le conferme online non sono ancora attive. Riprovate tra qualche giorno." Mai fingere il successo.
@@ -61,10 +64,11 @@ Successo **solo** con HTTP ok e `ok === true`.
 - All'apertura di `#done`: form nascosto, la schermata torna in cima, focus su `#done-title`.
 
 ### Apps Script (`apps-script/Code.gs`)
-`doPost(e)`: valida di nuovo tutto lato server; trappola compilata → risponde `{ok:true}` senza scrivere;
+`doPost(e)`: valida di nuovo tutto lato server; trappola compilata → risponde `{ok:true}` e la risposta va nella scheda "Scartate" (max 100);
 neutralizza le formule (valori che iniziano con `= + - @`, tab o a capo → prefisso `'`); usa `LockService`;
 foglio "Conferme" creato al bisogno con intestazioni
 `Data | Nome e cognome | Partecipa | Persone | Allergie o intolleranze | Possibile doppione | ID`;
 stesso `ID` → aggiorna la riga, altrimenti aggiunge (mai sovrascrivere per nome: gli omonimi esistono);
 "Possibile doppione" = `sì` se un'altra riga ha lo stesso nome (senza distinzione di maiuscole/spazi);
-massimo 1500 righe di risposte, poi `{ok:false,error:'full'}`. `doGet` non restituisce mai dati.
+massimo 800 righe di risposte, poi `{ok:false,error:'full'}`; massimo 60 risposte nuove ogni 10 minuti,
+poi `{ok:false,error:'busy'}`. `doGet` non restituisce mai dati.

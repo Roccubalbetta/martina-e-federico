@@ -6,7 +6,12 @@
 
 var SHEET_NAME = 'Conferme';
 var HEADERS = ['Data', 'Nome e cognome', 'Partecipa', 'Persone', 'Allergie o intolleranze', 'Possibile doppione', 'ID'];
-var MAX_ANSWERS = 1500;
+var MAX_ANSWERS = 800;
+var MAX_NEW_PER_WINDOW = 60; // risposte nuove accettate in ogni finestra di 10 minuti
+var WINDOW_SECONDS = 600;
+var TRAP_NAME = 'Scartate';
+var TRAP_HEADERS = ['Data', 'Nome e cognome', 'Partecipa', 'Persone', 'Allergie o intolleranze'];
+var MAX_SET_ASIDE = 100;
 var MAX_BODY = 10000;
 var LOCK_WAIT_MS = 10000; // meno dei 15 secondi che il sito aspetta
 
@@ -23,8 +28,12 @@ function doGet() {
 function doPost(e) {
   var data = parse_(e);
   if (!data) return reply_({ ok: false, error: 'invalid' });
-  // Trappola anti-spam compilata: si finge il successo senza scrivere.
-  if (typeof data.website === 'string' && data.website !== '') return reply_({ ok: true });
+  // Trappola anti-spam compilata: si risponde "ok" e la risposta va a parte, nel caso
+  // l'abbia riempita il completamento automatico di un invitato vero.
+  if (typeof data.website === 'string' && data.website !== '') {
+    setAside_(data);
+    return reply_({ ok: true });
+  }
   var answer = validate_(data);
   if (!answer) return reply_({ ok: false, error: 'invalid' });
 
@@ -87,11 +96,51 @@ function nameKey_(value) {
   return String(value).replace(/^'/, '').replace(/\s+/g, ' ').trim().toLowerCase();
 }
 
-function getSheet_() {
+function setAside_(data) {
+  var answer = validate_(data);
+  if (!answer) return;
+  try {
+    var lock = LockService.getScriptLock();
+    if (!lock.tryLock(LOCK_WAIT_MS)) return;
+    try {
+      var sheet = getSheet_(TRAP_NAME, TRAP_HEADERS);
+      var row = sheet.getLastRow() + 1;
+      if (row > MAX_SET_ASIDE + 1) return;
+      sheet.getRange(row, 2).setNumberFormat('@');
+      sheet.getRange(row, 5).setNumberFormat('@');
+      sheet.getRange(row, 1, 1, TRAP_HEADERS.length).setValues([[
+        new Date(),
+        safeText_(answer.name),
+        answer.attending ? 'Sì' : 'No',
+        answer.people,
+        safeText_(answer.notes)
+      ]]);
+      SpreadsheetApp.flush();
+    } finally {
+      lock.releaseLock();
+    }
+  } catch (error) {
+    console.error('Risposta scartata non salvata: ' + (error && error.message));
+  }
+}
+
+/** Freno agli invii a raffica. Chi corregge la propria risposta non conta. */
+function tooMany_() {
+  var cache = CacheService.getScriptCache();
+  var key = 'nuove-' + Math.floor(Date.now() / (WINDOW_SECONDS * 1000));
+  var count = Number(cache.get(key)) || 0;
+  if (count >= MAX_NEW_PER_WINDOW) return true;
+  cache.put(key, String(count + 1), WINDOW_SECONDS);
+  return false;
+}
+
+function getSheet_(name, headers) {
+  name = name || SHEET_NAME;
+  headers = headers || HEADERS;
   var spreadsheet = SpreadsheetApp.getActiveSpreadsheet();
-  var sheet = spreadsheet.getSheetByName(SHEET_NAME) || spreadsheet.insertSheet(SHEET_NAME);
+  var sheet = spreadsheet.getSheetByName(name) || spreadsheet.insertSheet(name);
   if (sheet.getLastRow() === 0) {
-    sheet.getRange(1, 1, 1, HEADERS.length).setValues([HEADERS]);
+    sheet.getRange(1, 1, 1, headers.length).setValues([headers]);
     sheet.setFrozenRows(1);
   }
   return sheet;
@@ -105,7 +154,10 @@ function save_(answer) {
   // La riga si riconosce solo dall'ID: gli omonimi esistono.
   var index = 0;
   while (index < rows.length && String(rows[index][6]) !== answer.id) index++;
-  if (index === rows.length && rows.length >= MAX_ANSWERS) return { ok: false, error: 'full' };
+  if (index === rows.length) {
+    if (rows.length >= MAX_ANSWERS) return { ok: false, error: 'full' };
+    if (tooMany_()) return { ok: false, error: 'busy' };
+  }
 
   var row = index + 2;
   if (row > sheet.getMaxRows()) sheet.insertRowsAfter(sheet.getMaxRows(), 1);

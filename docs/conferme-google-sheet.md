@@ -46,7 +46,7 @@ Nel foglio ora c'è la scheda **Conferme** con le intestazioni.
    ```js
    rsvpEndpoint: 'https://script.google.com/macros/s/…/exec'
    ```
-2. Salvate e **ripubblicate il sito**. Con `rsvpEndpoint: ''` le conferme restano spente.
+2. Salvate e **ripubblicate il sito** (vedi il README): con `rsvpEndpoint: ''` le conferme restano spente.
 
 ## 6. Provare
 1. Aprite l'indirizzo `/exec` in una finestra anonima: deve comparire `{"ok":false,"error":"invalid"}`.
@@ -69,4 +69,10 @@ L'indirizzo resta lo stesso. Non usate "Nuovo deployment": creerebbe un indirizz
 - Non spostate né rinominate le prime sette colonne e non cambiate il nome della scheda.
   Per appunti vostri usate le colonne dopo **ID** o un'altra scheda. Se ordinate le righe,
   includete anche le colonne dei vostri appunti.
-- Il foglio accetta al massimo 1500 risposte.
+- Il foglio accetta al massimo 800 risposte, e non più di 60 nuove ogni 10 minuti.
+- La scheda **Scartate** raccoglie le risposte finite nella trappola anti-spam. Guardatela ogni tanto:
+  un telefono che compila i campi da solo potrebbe avervi messo un invitato vero.
+
+## Dopo il matrimonio
+**Esegui il deployment → Gestisci deployment → Archivia**, poi cancellate il foglio quando non vi serve più:
+contiene nomi e allergie degli invitati.

@@ -33,7 +33,9 @@ button{cursor:pointer;background:none;border:0}
 .js .screen{position:absolute;top:0;right:0;bottom:0;left:0;overflow-y:auto;overflow-x:hidden;background-color:var(--bg);visibility:hidden;
   padding-top:calc(clamp(18px,3.5vh,38px) + env(safe-area-inset-top,0px));padding-bottom:calc(120px + env(safe-area-inset-bottom,0px));scrollbar-width:none;overscroll-behavior:contain}
 .js .screen::-webkit-scrollbar{display:none}
-.js .screen:focus,.js .screen:focus-visible{outline:none}
+.js .screen:focus{outline:none}
+.js .screen:focus-visible{outline:none}
+.js .fallback{display:none}
 .js .screen.active{visibility:visible;z-index:1}
 .js .screen.incoming{visibility:visible;z-index:3}
 .js .countdown{display:grid}
@@ -71,7 +73,7 @@ h1,h2,h3{font-weight:400;text-wrap:balance}
 .btn{display:flex;width:100%;min-height:54px;align-items:center;justify-content:center;border-radius:99px;margin-top:18px;font-weight:500;border:1px solid var(--ink);color:var(--ink);text-decoration:none;transition:transform .18s cubic-bezier(.22,1,.36,1)}
 .btn:active{transform:scale(.96)}
 .btn.primary{background:var(--ink);color:var(--bg)}
-.btn:disabled{opacity:.6;cursor:default}
+.btn:disabled,.btn[aria-disabled="true"]{opacity:.6;cursor:default}
 .signature{text-align:center;font-style:italic;color:var(--muted);margin-top:56px}
 .signature span{display:block;font-style:normal;font-size:24px;color:var(--ink)}
 
@@ -107,9 +109,9 @@ input[aria-invalid="true"]{border-color:var(--error)}
 .row .lbl{margin:0}
 .stepper{display:flex;align-items:center}
 .stepper button{width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:var(--card);font-size:22px;line-height:1}
-.stepper button:disabled{opacity:.35;cursor:default}
+.stepper button[aria-disabled="true"]{opacity:.35;cursor:default}
 .stepper output{min-width:34px;margin:0 6px;text-align:center;font-size:28px}
-.only-yes{display:grid;grid-template-rows:1fr;transition:grid-template-rows .45s cubic-bezier(.22,1,.36,1),max-height .45s cubic-bezier(.22,1,.36,1),margin .45s cubic-bezier(.22,1,.36,1),opacity .3s,visibility .45s;max-height:320px}
+.only-yes{display:grid;grid-template-rows:1fr;transition:grid-template-rows .45s cubic-bezier(.22,1,.36,1),max-height .45s cubic-bezier(.22,1,.36,1),margin .45s cubic-bezier(.22,1,.36,1),opacity .3s,visibility .45s;max-height:40em}
 .only-yes > div{min-height:0;overflow:hidden;padding:3px;margin:-3px}
 form > .only-yes.closed{grid-template-rows:0fr;margin-top:0;max-height:0;opacity:0;visibility:hidden}
 .error{color:var(--error);font-size:14px;margin-top:6px}
@@ -123,16 +125,11 @@ form > .only-yes.closed{grid-template-rows:0fr;margin-top:0;max-height:0;opacity
 #s-regalo{padding-left:max(14px,calc(50% - 210px));padding-right:max(14px,calc(50% - 210px))}
 .js #s-regalo,.js #s-conferma{background-image:radial-gradient(50% 36% at 50% 50%,rgba(var(--sun-b),.4),transparent 70%),radial-gradient(50% 36% at 50% 50%,rgba(var(--sun-a),.42),transparent 70%);background-size:220% 220%;animation:drift 13s ease-in-out infinite alternate}
 @keyframes drift{from{background-position:0 0,100% 100%}to{background-position:100% 35%,0 55%}}
-.route{display:block;width:88%;max-width:320px;height:auto;margin:0 auto -34px;color:var(--accent);overflow:visible}
-.route-dash{stroke:currentColor;stroke-width:1;stroke-dasharray:2 6;opacity:.5}
-.route-trail{stroke:currentColor;stroke-width:1.4}
-.route-heart{fill:var(--accent);transform-origin:305px 48px;animation:beat 1.6s ease-in-out infinite}
-@keyframes beat{15%{transform:scale(1.35)}30%{transform:scale(1)}45%{transform:scale(1.18)}60%{transform:scale(1)}}
-.gift-title{position:relative;text-align:center;line-height:.96}
+.gift-title{text-align:center;line-height:.96;margin-top:10px}
 .gift-title span{display:block;font-size:58px}
 .gift-title em{display:block;font-size:42px;color:var(--accent)}
 .quote{font-size:18px;line-height:1.5;font-style:italic;text-align:center;margin-top:14px;text-wrap:balance}
-.quote span{display:inline-block}
+.quote .w{display:inline-block}
 .pass-wrap{margin-top:22px;animation:float 6s ease-in-out infinite}
 @keyframes float{50%{translate:0 -7px}}
 .pass{position:relative;overflow:hidden;border-radius:30px;padding:16px 16px 18px;color:var(--bg);background:linear-gradient(155deg,#352b1b,var(--ink) 64%);box-shadow:0 34px 54px -24px rgba(0,0,0,.55),inset 0 0 0 1px rgba(173,154,123,.4);touch-action:pan-y;will-change:transform}
@@ -178,5 +175,5 @@ form > .only-yes.closed{grid-template-rows:0fr;margin-top:0;max-height:0;opacity
 
 @media (prefers-reduced-motion:reduce){
   .pill,.only-yes,.thumb,.copy > span,.btn,.copy{transition:none}
-  .js #s-regalo,.js #s-conferma,.pass-wrap,.route-heart{animation:none}
+  .js #s-regalo,.js #s-conferma,.pass-wrap{animation:none}
 }

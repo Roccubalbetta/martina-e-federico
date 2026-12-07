@@ -1,5 +1,5 @@
 // Gift page: the quote comes into focus, the card lands, the IBAN settles like a
-// departures board, the card follows the finger and the plane flies its route.
+// departures board and the card follows the finger.
 import { rosone, draw } from './rosone.js';
 import { petals } from './petals.js';
 
@@ -20,14 +20,18 @@ export function initGift({ gift, reduce, app, isShowing }) {
   const ready = Boolean(iban && gift.holder);
   let run = 0;
 
-  quote.innerHTML = quote.textContent.trim().split(' ').map(w => `<span>${w}</span>`).join(' ');
+  // words animate one by one; screen readers get the sentence whole
+  const sentence = quote.textContent.trim();
+  const words = sentence.split(' ').map(w => `<span class="w">${w}</span>`).join(' ');
+  quote.innerHTML = `<span class="sr">${sentence}</span><span aria-hidden="true">${words}</span>`;
 
   if (ready) {
     $('pass-rose').innerHTML = rosone(.6);
     $('holder').textContent = gift.holder;
     const spoken = document.createElement('span');
     spoken.className = 'sr';
-    spoken.textContent = groups.join(' ');
+    // one character at a time, so that it is not read out as large numbers
+    spoken.textContent = [...iban].join(' ');
     const board = document.createElement('span');
     board.className = 'flap-row';
     board.setAttribute('aria-hidden', 'true');
@@ -53,7 +57,7 @@ export function initGift({ gift, reduce, app, isShowing }) {
 
   function play() {
     if (reduce) return;
-    quote.querySelectorAll('span').forEach((w, i) => w.animate(
+    quote.querySelectorAll('.w').forEach((w, i) => w.animate(
       [{ opacity: 0, transform: 'translateY(14px)', filter: 'blur(8px)' }, { opacity: 1, transform: 'none', filter: 'blur(0px)' }],
       { duration: 700, delay: 260 + i * 34, easing: EASE, fill: 'backwards' }));
     if (!ready) return;
@@ -98,29 +102,7 @@ export function initGift({ gift, reduce, app, isShowing }) {
     tilt.tx = tilt.ty = 0;
   }));
 
-  const route = $('route');
-  const trail = $('trail');
-  const plane = $('plane');
-  function fly(t) {
-    const length = route.getTotalLength();
-    const at = length * t;
-    const p = route.getPointAtLength(at);
-    const q = route.getPointAtLength(Math.min(length, at + 1));
-    const b = route.getPointAtLength(Math.max(0, at - 1));
-    plane.setAttribute('transform', `translate(${p.x} ${p.y}) rotate(${Math.atan2(q.y - b.y, q.x - b.x) * 180 / Math.PI})`);
-    trail.style.strokeDasharray = length;
-    trail.style.strokeDashoffset = length - at;
-  }
-
-  if (reduce) {
-    // a still picture of the journey instead of a looping one
-    let placed = false;
-    const place = () => {
-      if (!placed && isShowing()) { fly(.72); placed = true; }
-      if (!placed) setTimeout(place, 300);
-    };
-    place();
-  } else {
+  if (!reduce) {
     (function alive(now = 0) {
       requestAnimationFrame(alive);
       if (!isShowing()) return;
@@ -131,8 +113,6 @@ export function initGift({ gift, reduce, app, isShowing }) {
       pass.style.transform = `perspective(900px) rotateX(${tilt.x + idleX}deg) rotateY(${tilt.y + idleY}deg)`;
       if (!tilt.held) glare(50 + 48 * Math.sin(now / 1500), 35 + 30 * Math.cos(now / 2100));
       $('pass-rose').style.transform = `rotate(${now / 380}deg)`;
-      const t = (now / 5200) % 1;
-      fly(t < .5 ? 2 * t * t : 1 - (-2 * t + 2) ** 2 / 2);
     })();
   }
 
@@ -152,7 +132,7 @@ export function initGift({ gift, reduce, app, isShowing }) {
     range.selectNodeContents(plain);
     getSelection().removeAllRanges();
     getSelection().addRange(range);
-    plain.scrollIntoView({ block: 'nearest' });
+    plain.scrollIntoView({ block: 'center' });
   }
 
   button.addEventListener('click', async () => {

@@ -89,6 +89,7 @@ export function initRsvp({ endpoint, onDone }) {
   const nameError = $('err-nome');
   const sendError = $('err-send');
   const done = $('done');
+  const sendStatus = $('send-status');
   const id = makeId();
   let people = 1;
   let busy = false;
@@ -98,8 +99,14 @@ export function initRsvp({ endpoint, onDone }) {
   const setPeople = (n) => {
     people = Math.min(MAX_PEOPLE, Math.max(1, n));
     $('count').textContent = String(people);
-    $('minus').disabled = people <= 1;
-    $('plus').disabled = people >= MAX_PEOPLE;
+    // aria-disabled e non disabled: il pulsante premuto non perde il fuoco.
+    $('minus').setAttribute('aria-disabled', people <= 1);
+    $('plus').setAttribute('aria-disabled', people >= MAX_PEOPLE);
+  };
+
+  const step = (delta) => {
+    setPeople(people + delta);
+    $('count-status').textContent = people === 1 ? '1 persona' : `${people} persone`;
   };
 
   const syncAttendance = () => {
@@ -109,6 +116,8 @@ export function initRsvp({ endpoint, onDone }) {
   const showSendError = (text) => {
     sendError.textContent = text;
     sendError.hidden = false;
+    // Il messaggio non deve restare dietro la barra in basso.
+    if (sendError.scrollIntoView) sendError.scrollIntoView({ block: 'center' });
   };
 
   const submit = async (event) => {
@@ -139,8 +148,9 @@ export function initRsvp({ endpoint, onDone }) {
 
     const label = sendButton.textContent;
     busy = true;
-    sendButton.disabled = true;
+    sendButton.setAttribute('aria-disabled', true);
     sendButton.textContent = COPY.sending;
+    sendStatus.textContent = COPY.sending;
     try {
       await send(endpoint, payload);
     } catch (error) {
@@ -148,8 +158,9 @@ export function initRsvp({ endpoint, onDone }) {
       return;
     } finally {
       busy = false;
-      sendButton.disabled = false;
+      sendButton.setAttribute('aria-disabled', false);
       sendButton.textContent = label;
+      sendStatus.textContent = '';
     }
 
     const copy = payload.attending ? COPY.yes : COPY.no;
@@ -167,10 +178,12 @@ export function initRsvp({ endpoint, onDone }) {
   setPeople(1);
   syncAttendance();
 
-  $('minus').addEventListener('click', () => setPeople(people - 1));
-  $('plus').addEventListener('click', () => setPeople(people + 1));
+  $('minus').addEventListener('click', () => step(-1));
+  $('plus').addEventListener('click', () => step(1));
   form.addEventListener('change', syncAttendance);
   form.addEventListener('submit', submit);
+  // Nell'HTML il pulsante è spento: senza questo script il modulo non deve partire.
+  sendButton.disabled = false;
   $('edit').addEventListener('click', () => {
     done.hidden = true;
     form.hidden = false;

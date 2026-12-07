@@ -6,5 +6,4 @@ anteprime/
 node_modules/
 test-results/
 playwright-report/
-.vercel/
 .DS_Store

@@ -61,16 +61,27 @@ test('opens on the invitation, counting down, with no errors', async ({ page }) 
   expect(errors).toEqual([]);
 });
 
-test('is not indexed and has a link preview', async ({ page, request }) => {
-  const response = await request.get('/');
-  expect(response.headers()['x-robots-tag']).toContain('noindex');
-  expect(response.headers()['content-security-policy']).toContain("default-src 'none'");
+test('is not indexed, is locked down and has a link preview', async ({ page, request }) => {
   await page.goto('/');
+  await expect(page.locator('meta[http-equiv="Content-Security-Policy"]')).toHaveAttribute('content', /default-src 'none'/);
+  await expect(page.locator('meta[property="og:image"]')).toHaveAttribute('content', /^https:\/\/.+\/img\/anteprima-link\.png$/);
+  // the site lives in a folder of github.io: no address may start from the root
+  await expect(page.locator('[src^="/"], link[href^="/"], a[href^="/"]')).toHaveCount(0);
   await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', /noindex/);
   await expect(page.locator('meta[property="og:title"]')).toHaveAttribute('content', 'Martina e Federico');
   for (const path of ['/img/anteprima-link.png', '/img/icona.png', '/img/favicon.svg']) {
     expect((await request.get(path)).status(), path).toBe(200);
   }
+});
+
+test('if the app script fails, the form cannot be sent and says so', async ({ page }) => {
+  await page.route('**/js/main.js', route => route.abort());
+  await page.goto('/#conferma');
+  await expect(page.locator('#send')).toBeDisabled();
+  await expect(page.locator('.fallback')).toBeVisible();
+  await page.locator('#nome').fill('Anna Verdi');
+  await page.locator('#nome').press('Enter');
+  await expect(page).not.toHaveURL(/name=/);
 });
 
 test('navigation updates address and title, and the back button works', async ({ page }) => {

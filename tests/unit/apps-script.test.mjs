@@ -55,6 +55,7 @@ function load({ lockBusy = false, broken = false } = {}) {
   const sheets = new Map();
   const events = [];
   const logs = [];
+  const cache = new Map();
   const spreadsheet = {
     getSheetByName: (name) => sheets.get(name) || null,
     insertSheet(name) {
@@ -71,6 +72,12 @@ function load({ lockBusy = false, broken = false } = {}) {
         return spreadsheet;
       },
       flush: () => events.push('flush'),
+    },
+    CacheService: {
+      getScriptCache: () => ({
+        get: (key) => (cache.has(key) ? cache.get(key) : null),
+        put: (key, value) => cache.set(key, value),
+      }),
     },
     LockService: {
       getScriptLock: () => ({
@@ -95,7 +102,7 @@ function load({ lockBusy = false, broken = false } = {}) {
     v: 1, id: 'id-00000001', name: 'Anna Rossi', attending: true, people: 2, notes: 'Noci', website: '', ...over,
   })).text);
   const data = () => (sheets.get('Conferme')?.rows.slice(1) || []);
-  return { context, sheets, events, logs, raw, post, data };
+  return { context, sheets, events, logs, cache, raw, post, data };
 }
 
 const isDate = (v) => Object.prototype.toString.call(v) === '[object Date]';
@@ -164,11 +171,19 @@ test('the same ID updates its row (13)', () => {
   assert.equal(data()[1][1], 'Luca Bianchi');
 });
 
-test('a filled trap answers ok and writes nothing (15)', () => {
-  const { post, sheets, events } = load();
-  assert.deepEqual(post({ website: 'http://spam.example' }), { ok: true });
+test('a filled trap answers ok and keeps the answer apart (15)', () => {
+  const { post, sheets, data } = load();
+  assert.deepEqual(post({ website: 'http://spam.example', name: '=Anna' }), { ok: true });
+  assert.equal(data().length, 0);
+  assert.deepEqual(sheets.get('Scartate').rows[1].slice(1), ["'=Anna", 'Sì', 2, 'Noci']);
+});
+
+test('the answers set aside stop at 100, and invalid ones are not kept (15)', () => {
+  const { post, sheets } = load();
+  assert.deepEqual(post({ website: 'x', name: '' }), { ok: true });
   assert.equal(sheets.size, 0);
-  assert.deepEqual(events, []);
+  for (let i = 0; i < 105; i++) post({ website: 'x' });
+  assert.equal(sheets.get('Scartate').getLastRow(), 101);
 });
 
 test('formulas in name and notes are neutralised (15)', () => {
@@ -210,15 +225,25 @@ test('duplicates are found when Sheets drops the text apostrophe (16)', () => {
   assert.deepEqual(data().map((r) => r[5]), ['sì', 'sì']);
 });
 
-test('at 1500 answers new ones get "full" but updates still work (17)', () => {
+test('a burst of new answers is slowed down, corrections still pass (17)', () => {
   const { post, data } = load();
+  for (let i = 0; i < 60; i++) post({ id: `id-b-${String(i).padStart(6, '0')}`, name: `Ospite ${i}` });
+  assert.equal(data().length, 60);
+  assert.deepEqual(post({ id: 'id-too-fast' }), { ok: false, error: 'busy' });
+  assert.deepEqual(post({ id: 'id-b-000000', people: 4 }), { ok: true });
+  assert.equal(data().length, 60);
+});
+
+test('at 800 answers new ones get "full" but updates still work (17)', () => {
+  const { post, data, cache } = load();
   post({ id: 'id-first-000' });
-  for (let i = 1; i < 1500; i++) {
+  for (let i = 1; i < 800; i++) {
+    cache.clear();
     assert.deepEqual(post({ id: `id-n-${String(i).padStart(6, '0')}`, name: `Ospite ${i}` }), { ok: true });
   }
-  assert.equal(data().length, 1500);
+  assert.equal(data().length, 800);
   assert.deepEqual(post({ id: 'id-too-many', name: 'Ultimo' }), { ok: false, error: 'full' });
-  assert.equal(data().length, 1500);
+  assert.equal(data().length, 800);
   assert.deepEqual(post({ id: 'id-first-000', people: 5 }), { ok: true });
   assert.equal(data()[0][3], 5);
 });

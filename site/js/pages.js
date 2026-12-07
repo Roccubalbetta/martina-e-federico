@@ -115,7 +115,8 @@ export function initPages({ reduce, onIntro }) {
     finish(name);
     moves.forEach(m => m.cancel());
     busy = false;
-    to.focus({ preventScroll: true });
+    // someone who already tapped a field during the transition keeps it
+    if (!to.contains(document.activeElement)) to.focus({ preventScroll: true });
     const next = wanted;
     wanted = null;
     if (next && next !== current) go(next);

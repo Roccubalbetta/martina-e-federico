@@ -2,6 +2,7 @@
 <html lang="it">
 <head>
 <meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src https://script.google.com https://script.googleusercontent.com; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Martina e Federico · 16 settembre 2027</title>
 <meta name="description" content="Con immensa gioia annunciamo il nostro matrimonio. Giovedì 16 settembre 2027, a Lecce.">
@@ -13,8 +14,8 @@
 <meta property="og:locale" content="it_IT">
 <meta property="og:title" content="Martina e Federico">
 <meta property="og:description" content="Giovedì 16 settembre 2027, a Lecce.">
-<!-- absolute address set when the site gets its domain -->
-<meta property="og:image" content="/img/anteprima-link.png">
+<meta property="og:url" content="https://roccubalbetta.github.io/martina-e-federico/">
+<meta property="og:image" content="https://roccubalbetta.github.io/martina-e-federico/img/anteprima-link.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
@@ -67,7 +68,7 @@
         <div class="figure" id="fig-church" aria-hidden="true"></div>
         <p class="place">Basilica di Santa Croce</p>
         <p class="addr">Via Umberto I, Lecce</p>
-        <a class="map" href="https://www.google.com/maps/search/?api=1&amp;query=Basilica+di+Santa+Croce+Lecce" target="_blank" rel="noopener noreferrer">Indicazioni stradali</a>
+        <a class="map" href="https://www.google.com/maps/search/?api=1&amp;query=Basilica+di+Santa+Croce+Lecce" target="_blank" rel="noopener noreferrer" aria-label="Indicazioni stradali per la Basilica di Santa Croce">Indicazioni stradali</a>
       </li>
       <li class="stop reveal">
         <p class="time">A seguire</p><h3>Il ricevimento</h3>
@@ -78,7 +79,7 @@
         </div>
         <p class="place">Villa Vergine</p>
         <p class="addr">Strada Provinciale Collepasso–Noha<br>73020 Cutrofiano (Lecce)</p>
-        <a class="map" href="https://www.google.com/maps/search/?api=1&amp;query=Villa+Vergine+Cutrofiano" target="_blank" rel="noopener noreferrer">Indicazioni stradali</a>
+        <a class="map" href="https://www.google.com/maps/search/?api=1&amp;query=Villa+Vergine+Cutrofiano" target="_blank" rel="noopener noreferrer" aria-label="Indicazioni stradali per Villa Vergine">Indicazioni stradali</a>
       </li>
     </ol>
   </section>
@@ -105,9 +106,10 @@
           <div class="row" role="group" aria-labelledby="people-label">
             <span class="lbl" id="people-label">Numero di persone</span>
             <div class="stepper">
-              <button type="button" id="minus" aria-label="Una persona in meno" disabled>−</button>
-              <output id="count" aria-live="polite">1</output>
+              <button type="button" id="minus" aria-label="Una persona in meno" aria-disabled="true">−</button>
+              <output id="count" aria-live="off">1</output>
               <button type="button" id="plus" aria-label="Una persona in più">+</button>
+              <span class="sr" id="count-status" role="status"></span>
             </div>
           </div>
           <div class="field">
@@ -120,7 +122,9 @@
         <label for="website">Lasciate vuoto questo campo</label>
         <input type="text" id="website" tabindex="-1" autocomplete="off">
       </div>
-      <button type="submit" class="btn primary" id="send">Invia la risposta</button>
+      <button type="submit" class="btn primary" id="send" disabled>Invia la risposta</button>
+      <p class="error center fallback">Il modulo non si è caricato. Ricaricate la pagina per rispondere.</p>
+      <p class="sr" id="send-status" role="status"></p>
       <p class="error center" id="err-send" role="alert" hidden></p>
     </form>
     <div class="done" id="done" hidden>
@@ -135,13 +139,6 @@
   </section>
 
   <section class="screen" id="s-regalo" aria-label="Regalo" tabindex="-1">
-    <svg class="route" viewBox="0 0 320 90" fill="none" aria-hidden="true">
-      <path class="route-dash" id="route" d="M10 78C70 4 232 -10 304 44"/>
-      <path class="route-trail" id="trail" d="M10 78C70 4 232 -10 304 44"/>
-      <circle cx="10" cy="78" r="3.5" fill="currentColor"/>
-      <path class="route-heart" d="M305 57c-5-3-9-6-9-10a4.6 4.6 0 0 1 9-2 4.6 4.6 0 0 1 9 2c0 4-4 7-9 10z"/>
-      <path id="plane" fill="currentColor" d="M9 0L-8 -8L-3 0L-8 8Z"/>
-    </svg>
     <h2 class="gift-title"><span class="in">Viaggio</span> <em class="in">di nozze</em></h2>
     <p class="quote" id="quote">La vostra presenza sarà per noi il regalo più importante. Se lo desiderate, un pensiero per il nostro viaggio di nozze sarà molto gradito.</p>
     <div class="pass-wrap" id="pass-wrap" hidden>
