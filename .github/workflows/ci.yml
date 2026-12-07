@@ -1,0 +1,25 @@
+name: ci
+on:
+  push:
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: No real IBAN in the repository
+        run: |
+          if git grep -nE 'IT[0-9]{2}[A-Z][0-9]{10}[0-9A-Z]{12}' | grep -v IT60X0542811101000000123456; then
+            echo "A real IBAN is committed: it belongs in site/config.js, which stays out of Git."; exit 1
+          fi
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium webkit
+      - run: npm run test:unit
+      - run: npm run test:e2e
