@@ -3,7 +3,7 @@
 ## Fatti
 - Cerimonia: giovedì 16/09/2027 ore 10:30, Basilica di Santa Croce, Via Umberto I, Lecce.
 - Ricevimento a seguire: Villa Vergine, SP Collepasso–Noha, 73020 Cutrofiano (LE).
-- Conferme entro il 16/07/2027.
+- Conferme entro il 01/05/2027.
 - Regalo: bonifico (intestatario e IBAN in `site/config.js`, fuori da Git). Niente QR.
 - Solo italiano. Link aperto, non indicizzato. Nessuna sezione in più.
 
@@ -14,7 +14,7 @@
   intestazioni: la CSP è un meta in `index.html`. `site/config.js` arriva dal segreto `SITE_CONFIG`.
 - Conferme in un Foglio Google tramite Apps Script, nell'account degli sposi (collegato l'8/12/2026).
 - Compatibilità minima: Safari/iOS 14.5, Chrome 90 (niente `:has`, `color-mix`, unità `cq*`).
-- Dopo il 16 luglio il modulo resta attivo (le risposte tardive arrivano comunque con la data).
+- Dopo il 1º maggio il modulo resta attivo (le risposte tardive arrivano comunque con la data).
 - Frasi nuove, da far approvare agli sposi: il giorno delle nozze "Oggi diciamo sì", dopo "Ci siamo detti sì".
 
 ## Aperto

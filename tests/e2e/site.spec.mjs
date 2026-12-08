@@ -84,6 +84,14 @@ test('if the app script fails, the form cannot be sent and says so', async ({ pa
   await expect(page).not.toHaveURL(/name=/);
 });
 
+test('the invitation and the form give the same deadline', async ({ page }) => {
+  await page.goto('/');
+  for (const section of ['#s-invito', '#s-conferma']) {
+    await expect(page.locator(section)).toContainText('entro il 1º maggio 2027');
+    await expect(page.locator(section)).not.toContainText('luglio');
+  }
+});
+
 test('navigation updates address and title, and the back button works', async ({ page }) => {
   await page.goto('/');
   await tab(page, 'luoghi').click();

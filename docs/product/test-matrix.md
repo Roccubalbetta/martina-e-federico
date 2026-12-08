@@ -34,3 +34,4 @@ anche su GitHub. Sito online controllato con iPhone e Android simulati. 26 fatto
 | 25 | iPhone e Android veri, tastiera aperta, anteprima su WhatsApp | Corretto | M |
 | 26 | Scrittura reale nel Foglio Google | Riga presente | M |
 | 27 | Lo script dell'app non si carica | Invio spento, avviso, niente dati nell'indirizzo | E |
+| 28 | Scadenza delle conferme | 1º maggio 2027, uguale in Invito e Conferma | E |
