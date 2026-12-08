@@ -47,7 +47,7 @@ jobs:
           SITE_CONFIG: ${{ secrets.SITE_CONFIG }}
         run: |
           printf '%s\n' "$SITE_CONFIG" > site/config.js
-          node tools/check-deploy.mjs --allow-no-rsvp
+          node tools/check-deploy.mjs
           rm site/config.example.js
       - uses: actions/configure-pages@v6
       - uses: actions/upload-pages-artifact@v5

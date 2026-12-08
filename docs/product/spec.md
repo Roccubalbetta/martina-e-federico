@@ -12,13 +12,13 @@
 - Sito statico senza framework né build: HTML, CSS, moduli ES. Hosting gratuito: GitHub Pages
   (https://roccubalbetta.github.io/martina-e-federico/), quindi repository pubblico. Pages non permette
   intestazioni: la CSP è un meta in `index.html`. `site/config.js` arriva dal segreto `SITE_CONFIG`.
-- Conferme in un Foglio Google tramite Apps Script.
+- Conferme in un Foglio Google tramite Apps Script, nell'account degli sposi (collegato l'8/12/2026).
 - Compatibilità minima: Safari/iOS 14.5, Chrome 90 (niente `:has`, `color-mix`, unità `cq*`).
 - Dopo il 16 luglio il modulo resta attivo (le risposte tardive arrivano comunque con la data).
 - Frasi nuove, da far approvare agli sposi: il giorno delle nozze "Oggi diciamo sì", dopo "Ci siamo detti sì".
 
 ## Aperto
-Account Google per il foglio; foto (arrivano dopo).
+Foto (arrivano dopo).
 
 ## Contratto conferme (RSVP)
 
